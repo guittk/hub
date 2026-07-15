@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>guilherme-oliveira.com — sala de controle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #16161a;
+    --panel: #1e1e23;
+    --panel-hi: #26262d;
+    --line: #313138;
+    --text: #e9e6df;
+    --text-dim: #8b8a92;
+    --text-faint: #55545c;
+
+    --ch1: #d8d5cd; /* portfolio - master / prata */
+    --ch2: #ffb020; /* drum - âmbar */
+    --ch3: #4fd1c5; /* fluencia - teal */
+    --ch4: #7ed957; /* wallet - verde */
+    --ch5: #b083f0; /* neurinho - violeta */
+    --ch6: #ff6b4a; /* revenue - laranja steam */
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1c1c22 0%, var(--bg) 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height:100vh;
+    padding: 64px 20px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rack{
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Brand plate ---------- */
+  .plate{
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+    border-radius: 10px;
+    padding: 28px 28px 24px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .plate::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px,
+      transparent 1px, transparent 7px
+    );
+    pointer-events:none;
+  }
+  .plate .kicker{
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom: 14px;
+  }
+  .plate .kicker .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--ch4);
+    box-shadow: 0 0 8px var(--ch4);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; }
+    50%{ opacity:.45; }
+  }
+  .plate h1{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight: 800;
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .plate h1 span{ color: var(--text-faint); }
+  .plate p{
+    margin:0;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    line-height: 1.6;
+    max-width: 46ch;
+  }
+
+  /* ---------- Channel rack header ---------- */
+  .rack-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding: 4px 10px 10px;
+    color: var(--text-faint);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Channel strip ---------- */
+  .channel{
+    --ch: var(--ch1);
+    display:grid;
+    grid-template-columns: 46px 1fr auto;
+    gap: 18px;
+    align-items:center;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 16px 16px 16px 14px;
+    margin-bottom: 10px;
+    text-decoration:none;
+    color: inherit;
+    position: relative;
+    transition: border-color .25s ease, background .25s ease, transform .2s ease;
+  }
+  .channel:hover, .channel:focus-visible{
+    border-color: color-mix(in srgb, var(--ch) 55%, var(--line));
+    background: var(--panel-hi);
+    transform: translateX(2px);
+  }
+  .channel:focus-visible{
+    outline: 2px solid var(--ch);
+    outline-offset: 2px;
+  }
+
+  /* fader */
+  .fader{
+    height: 54px;
+    width: 100%;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #101013, #0b0b0d);
+    border: 1px solid var(--line);
+    position: relative;
+    display:flex;
+    justify-content:center;
+  }
+  .fader::before{
+    content:"";
+    position:absolute;
+    top:6px; bottom:6px;
+    width:2px;
+    background: var(--text-faint);
+    opacity:.5;
+  }
+  .fader .cap{
+    position:absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 10px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #46454d, #232227);
+    border: 1px solid #4c4b52;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.4);
+    transition: box-shadow .25s ease;
+  }
+  .channel:hover .fader .cap, .channel:focus-visible .fader .cap{
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--ch) 70%, transparent);
+    border-color: var(--ch);
+  }
+
+  .info{ min-width:0; }
+  .info .row1{
+    display:flex;
+    align-items:center;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+  .led{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--ch);
+    box-shadow: 0 0 6px var(--ch);
+    flex: none;
+  }
+  .chnum{
+    font-size: 10.5px;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+  }
+  .name{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+  .domain{
+    font-size: 11px;
+    color: var(--ch);
+    opacity: .85;
+    margin: 0 0 6px;
+    word-break: break-all;
+  }
+  .desc{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin:0;
+  }
+
+  .patch{
+    justify-self:end;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 9px 12px;
+    white-space: nowrap;
+    transition: border-color .25s ease, color .25s ease;
+  }
+  .channel:hover .patch, .channel:focus-visible .patch{
+    border-color: var(--ch);
+    color: var(--ch);
+  }
+
+  /* per-channel accent assignment */
+  .channel.c1{ --ch: var(--ch1); }
+  .channel.c2{ --ch: var(--ch2); }
+  .channel.c3{ --ch: var(--ch3); }
+  .channel.c4{ --ch: var(--ch4); }
+  .channel.c5{ --ch: var(--ch5); }
+  .channel.c6{ --ch: var(--ch6); }
+
+  footer{
+    max-width: 760px;
+    margin: 26px auto 0;
+    padding: 14px 10px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    color: var(--text-faint);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    border-top: 1px solid var(--line);
+  }
+  footer a{ color: var(--text-dim); text-decoration:none; }
+  footer a:hover{ color: var(--text); }
+
+  @media (max-width: 560px){
+    .channel{
+      grid-template-columns: 34px 1fr;
+      grid-template-areas:
+        "fader info"
+        "fader patch";
+      row-gap: 10px;
+    }
+    .fader{ grid-area: fader; height: 100%; }
+    .info{ grid-area: info; }
+    .patch{ grid-area: patch; justify-self:start; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="rack">
+
+    <div class="plate">
+      <div class="kicker"><span class="dot"></span>sala de controle · online</div>
+      <h1>GUILHERME<span>-</span>OLIVEIRA<span>.COM</span></h1>
+      <p>Um único ponto de acesso para tudo que hospedo no GitHub Pages. Escolha um canal e conecte.</p>
+    </div>
+
+    <div class="rack-header">
+      <span>canal / projeto</span>
+      <span>ação</span>
+    </div>
+
+    <a class="channel c1" href="https://guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:14px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.01</span><span class="name">Portfólio</span></div>
+        <p class="domain">guilherme-oliveira.com</p>
+        <p class="desc">Meu portfólio pessoal — projetos, trabalhos e um pouco de mim.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+    <a class="channel c2" href="https://drum.guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:28px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.02</span><span class="name">Drum</span></div>
+        <p class="domain">drum.guilherme-oliveira.com</p>
+        <p class="desc">Visualizador de partituras de bateria, com playback e favoritos.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+    <a class="channel c3" href="https://fluencia.guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:20px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.03</span><span class="name">Fluência</span></div>
+        <p class="domain">fluencia.guilherme-oliveira.com</p>
+        <p class="desc">Repetição espaçada para estudo de inglês.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+    <a class="channel c4" href="https://wallet.guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:10px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.04</span><span class="name">Wallet</span></div>
+        <p class="domain">wallet.guilherme-oliveira.com</p>
+        <p class="desc">Finanças pessoais com apoio de IA.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+    <a class="channel c5" href="https://neurinho.guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:34px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.05</span><span class="name">Neurinho</span></div>
+        <p class="domain">neurinho.guilherme-oliveira.com</p>
+        <p class="desc">Jogo sobre processos psicológicos.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+    <a class="channel c6" href="https://revenue.guilherme-oliveira.com" target="_blank" rel="noopener">
+      <div class="fader"><div class="cap" style="top:16px;"></div></div>
+      <div class="info">
+        <div class="row1"><span class="led"></span><span class="chnum">CH.06</span><span class="name">Revenue</span></div>
+        <p class="domain">revenue.guilherme-oliveira.com</p>
+        <p class="desc">Calculadora de ganhos de jogos vendidos na Steam.</p>
+      </div>
+      <div class="patch">conectar →</div>
+    </a>
+
+  </div>
+
+  <footer>
+    <span>© 2026 Guilherme Oliveira</span>
+    <a href="https://github.com/" target="_blank" rel="noopener">github ↗</a>
+  </footer>
+
+</body>
+</html>
